@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulateur de trafic</title>
+    <script type="module" crossorigin src="/assets/index-BqpAHHHd.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-J6Ii4tv0.css">
+  </head>
+  <body>
+    <main>
+      <header class="hud">
+        <h1>Simulateur <span>de trafic</span></h1>
+        <div class="hud-actions">
+          <div class="hud-group" role="group" aria-label="Mode de jeu">
+            <button class="icon-button" type="button" data-mode="city" aria-pressed="true" aria-label="Vie en ville" title="Vie en ville">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #adcfff"><path d="M2 21h20M4 21V10l5-3v14m0 0V3h7v18m0 0V10h4v11M12 7h1m-1 4h1m-1 4h1"/></svg>
+            </button>
+            <button class="icon-button" type="button" data-mode="free" aria-pressed="false" aria-label="Construction libre">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #75d9b9"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7"/></svg>
+            </button>
+          </div>
+          <div class="hud-group" role="group" aria-label="Simulation">
+            <button class="icon-button" type="button" id="start" disabled aria-label="Démarrer">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #75d9b9"><path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="icon-button" type="button" id="pause" disabled aria-label="Pause">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #ffc975" data-pause-icon><path d="M9 5v14m6-14v14" stroke-width="3"/></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #75d9b9" data-resume-icon hidden><path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="icon-button" type="button" id="edit" disabled aria-label="Retour à la construction">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #8ecbff"><path d="M4 16h15v4H4zm3 0V9h7l3 7M12 9V5h5"/></svg>
+            </button>
+            <button class="icon-button" type="button" id="replay" hidden aria-label="Rejouer">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #8ecbff"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="hud-stats">
+          <span id="challenge-clock" class="hud-stat" hidden>Temps restant <output id="remaining" role="timer">300 s</output></span>
+          <span id="city-clock" class="hud-stat" hidden>
+            <span><span id="city-day">Jour 1</span> · <time id="city-time" role="timer">07:30</time></span>
+          </span>
+          <label id="city-speed-control" class="hud-stat" hidden>Vitesse
+            <select id="city-speed">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <span id="traffic-exits" class="hud-stat">Voitures sorties <span id="exited">0</span></span>
+          <span id="challenge-score" class="hud-stat" hidden>Score <output id="score">0</output></span>
+          <div class="traffic-alert">
+            <span id="gridlock-status" role="status"></span>
+            <button class="icon-button" type="button" id="gridlock-recovery" hidden aria-label="Débloquer la circulation">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #ffc975"><path d="M6 3v8m0 4v6M18 3v3m0 4v11M9 15l6-6m-4 0h4v4"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="playfield">
+        <div id="road-tools" class="road-tools" role="group" aria-label="Construction">
+          <button class="icon-button" type="button" data-road-tool="two-way" aria-pressed="true" aria-label="Double sens">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #8ecbff"><path d="M4 20V4m16 16V4M8 9l2-2 2 2m-2-2v10m6-2-2 2-2-2m2 2V7"/></svg>
+          </button>
+          <button class="icon-button" type="button" data-road-tool="one-way" aria-pressed="false" aria-label="Sens unique">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #75d9b9"><path d="M4 20V4m16 16V4M8 10l4-4 4 4m-4-4v12"/></svg>
+          </button>
+          <button class="icon-button" type="button" data-road-tool="erase" aria-pressed="false" aria-label="Effacer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #ff9d85"><rect x="2" y="12" width="14" height="5" rx="2.5"/><path d="M4 12V6h6l2 4h4v2m0 2h5m0-5v8h2M6 14.5h6"/></svg>
+          </button>
+          <button class="icon-button" type="button" id="clear-roads" hidden aria-label="Retirer toutes les routes">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #ff9d85"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+          </button>
+          <button class="icon-button" type="button" id="random-roads" hidden aria-label="Routes aléatoires">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #c4b2ff"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg>
+          </button>
+        </div>
+        <div id="city-debug-tools" class="road-tools" role="group" aria-label="Débogage" hidden>
+          <button class="icon-button" id="city-debug-start" type="button" aria-label="Démarrage debug">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: #c4b2ff"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 5 7 3m8 2 2-2M7 10l-3-2m3 6H3m4 3-3 3m13-10 3-2m-3 6h4m-4 3 3 3m-8-8v8"/></svg>
+          </button>
+        </div>
+        <div class="board">
+          <canvas width="1344" height="832" aria-label="Carte routière à quatre accès" aria-describedby="controls">
+            Votre navigateur ne prend pas en charge Canvas.
+          </canvas>
+          <p id="road-edit-status" class="road-edit-status" role="status"></p>
+          <div id="signal-menu" class="signal-menu" role="group" aria-labelledby="signal-label" hidden>
+            <span id="signal-label">Durée du vert</span>
+            <div class="signal-buttons">
+              <button class="icon-button" id="signal-less" type="button" aria-label="Réduire la durée du vert">−</button>
+              <output id="signal-duration" aria-live="polite"></output>
+              <button class="icon-button" id="signal-more" type="button" aria-label="Augmenter la durée du vert">+</button>
+            </div>
+          </div>
+          <div id="junction-menu" role="group" aria-label="Contrôle du carrefour" hidden>
+            <button type="button" data-junction-signal="on" aria-pressed="false">Feux</button>
+            <button type="button" data-junction-signal="off" aria-pressed="false">Sans feux</button>
+          </div>
+          <section id="challenge-result" aria-labelledby="result-title" tabindex="-1" hidden>
+            <h2 id="result-title">Bilan du défi</h2>
+            <dl>
+              <div><dt>Voitures sorties</dt><dd id="result-exited"></dd></div>
+              <div><dt>Score</dt><dd id="result-score"></dd></div>
+              <div><dt>Plus long arrêt continu</dt><dd id="result-longest"></dd></div>
+              <div><dt>Temps total à l’arrêt</dt><dd id="result-total"></dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+      <footer class="game-status">
+        <p id="controls">Tracez un itinéraire entre deux accès pour démarrer. Avec l’outil Sens unique, glissez dans le sens voulu ou cliquez sur un tronçon pour l’inverser.</p>
+        <dl id="approach-queues" class="approach-queues" aria-label="Attente par approche" hidden>
+          <div data-direction="north"><dt>Nord</dt><dd></dd></div>
+          <div data-direction="east"><dt>Est</dt><dd></dd></div>
+          <div data-direction="south"><dt>Sud</dt><dd></dd></div>
+          <div data-direction="west"><dt>Ouest</dt><dd></dd></div>
+        </dl>
+      </footer>
+    </main>
+  </body>
+</html>
